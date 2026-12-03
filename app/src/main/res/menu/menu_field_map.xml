@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/field_map_zoom_out"
+        android:icon="@drawable/minus"
+        android:title="@string/field_map_zoom_out"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/field_map_zoom_in"
+        android:icon="@drawable/ic_plus"
+        android:title="@string/field_map_zoom_in"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/field_map_flip_rows"
+        android:checkable="true"
+        android:title="@string/field_map_flip_rows"
+        app:showAsAction="never" />
+</menu>

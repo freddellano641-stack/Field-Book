@@ -51,7 +51,7 @@
         android:layout_marginTop="15dp"
         android:layout_marginBottom="15dp"
         android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/entryProgressTv"
         app:layout_constraintEnd_toStartOf="@id/valuesHolderLayout"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@+id/rangeLeft"
@@ -90,7 +90,7 @@
         android:layout_marginTop="15dp"
         android:layout_marginBottom="15dp"
         android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/entryProgressTv"
         app:layout_constraintEnd_toStartOf="@id/rangeRight"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/namesHolderLayout"
@@ -121,5 +121,22 @@
             android:textStyle="bold"
             tools:text="13RPN00005" />
     </LinearLayout>
+
+    <!-- "Entry 12 of 240 · 75% complete", shown when the highlight entry preference is on -->
+    <TextView
+        android:id="@+id/entryProgressTv"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/text_size_small"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rangeRight"
+        app:layout_constraintStart_toEndOf="@id/rangeLeft"
+        tools:text="Entry 12 of 240 · 75% complete"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

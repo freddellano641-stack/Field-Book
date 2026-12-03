@@ -1825,4 +1825,31 @@
     <string name="trait_calculated_calculate_all_result">%1$d parcelas calculadas, %2$d puladas por falta de dados</string>
     <string name="trait_calculated_locked">Dados bloqueados</string>
 
+    <!-- Interface de campo (parcela em destaque, modo canhoto, lista de traits, mapa do campo) -->
+    <string name="preferences_field_ui_title">Interface de campo</string>
+    <string name="preferences_field_ui_highlight_entry">Parcela em destaque</string>
+    <string name="preferences_field_ui_highlight_entry_description">Identificação da parcela maior e uma linha com a posição e o progresso do campo</string>
+    <string name="preferences_field_ui_left_handed">Modo canhoto</string>
+    <string name="preferences_field_ui_left_handed_description">Junta as setas de parcela e de trait no lado esquerdo</string>
+    <string name="preferences_field_ui_trait_list_values">Lista de traits com valores</string>
+    <string name="preferences_field_ui_trait_list_values_description">Tocar no nome do trait mostra todos os traits ativos com o valor da parcela</string>
+    <string name="preferences_field_ui_field_map">Botão do mapa do campo</string>
+    <string name="preferences_field_ui_field_map_description">Mostra o botão do mapa do campo na barra da coleta</string>
+    <string name="entry_progress">Parcela %1$d de %2$d · %3$d%% concluído</string>
+    <string name="trait_list_title">Traits (%1$d de %2$d com dados)</string>
+    <string name="trait_list_pending">pendente</string>
+    <string name="field_map_title">Mapa do campo</string>
+    <string name="field_map_rows">Linhas</string>
+    <string name="field_map_columns">Colunas</string>
+    <string name="field_map_legend">Completas %1$d · Parciais %2$d · Sem dados %3$d</string>
+    <string name="field_map_unplaced">%1$d parcelas sem linha ou coluna não aparecem</string>
+    <string name="field_map_too_many_values">%1$s tem %2$d valores diferentes. Escolha outros atributos para linhas e colunas.</string>
+    <string name="field_map_empty">Nenhuma parcela tem valores nos atributos escolhidos para linha e coluna.</string>
+    <string name="field_map_no_attributes">Este campo não tem atributos para montar o mapa.</string>
+    <string name="field_map_zoom_in">Aumentar</string>
+    <string name="field_map_zoom_out">Diminuir</string>
+    <string name="field_map_flip_rows">Inverter ordem das linhas</string>
+    <string name="field_map_choose_entry">Escolha a parcela</string>
+    <string name="field_map_load_error">Não foi possível carregar o mapa do campo</string>
+
 </resources>

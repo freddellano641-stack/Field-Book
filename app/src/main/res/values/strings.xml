@@ -2111,4 +2111,31 @@
     <string name="trait_calculated_calculate_all_result">%1$d entries calculated, %2$d skipped for missing inputs</string>
     <string name="trait_calculated_locked">Data is locked</string>
 
+    <!-- Field interface (entry highlight, left-handed mode, trait list, field map) -->
+    <string name="preferences_field_ui_title">Field interface</string>
+    <string name="preferences_field_ui_highlight_entry">Highlight entry</string>
+    <string name="preferences_field_ui_highlight_entry_description">Larger entry identification and a line with position and progress of the field</string>
+    <string name="preferences_field_ui_left_handed">Left-handed mode</string>
+    <string name="preferences_field_ui_left_handed_description">Puts the entry and trait arrows together on the left side</string>
+    <string name="preferences_field_ui_trait_list_values">Trait list with values</string>
+    <string name="preferences_field_ui_trait_list_values_description">Tapping the trait name lists every active trait with its value for the entry</string>
+    <string name="preferences_field_ui_field_map">Field map button</string>
+    <string name="preferences_field_ui_field_map_description">Shows the field map button in the collect toolbar</string>
+    <string name="entry_progress">Entry %1$d of %2$d · %3$d%% complete</string>
+    <string name="trait_list_title">Traits (%1$d of %2$d with data)</string>
+    <string name="trait_list_pending">pending</string>
+    <string name="field_map_title">Field map</string>
+    <string name="field_map_rows">Rows</string>
+    <string name="field_map_columns">Columns</string>
+    <string name="field_map_legend">Complete %1$d · Partial %2$d · No data %3$d</string>
+    <string name="field_map_unplaced">%1$d entries without row or column are not shown</string>
+    <string name="field_map_too_many_values">%1$s has %2$d different values. Choose other attributes for rows and columns.</string>
+    <string name="field_map_empty">No entry has values for the chosen row and column attributes.</string>
+    <string name="field_map_no_attributes">This field has no attributes to build a map.</string>
+    <string name="field_map_zoom_in">Zoom in</string>
+    <string name="field_map_zoom_out">Zoom out</string>
+    <string name="field_map_flip_rows">Reverse row order</string>
+    <string name="field_map_choose_entry">Choose entry</string>
+    <string name="field_map_load_error">Could not load the field map</string>
+
 </resources>

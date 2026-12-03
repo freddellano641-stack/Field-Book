@@ -4,12 +4,20 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.util.AttributeSet
+import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat.startActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,6 +36,11 @@ import com.fieldbook.tracker.utilities.Utils
 
 
 class TraitBoxView : ConstraintLayout {
+
+    companion object {
+        //longer values are cut in the trait list dialog
+        private const val MAX_LIST_VALUE_LENGTH = 24
+    }
 
     enum class MoveDirection {
         LEFT,
@@ -49,6 +62,8 @@ class TraitBoxView : ConstraintLayout {
     private var visibleTraitsList: Array<TraitObject> = arrayOf()
 
     var currentTrait: TraitObject? = null
+
+    private var defaultConstraints: ConstraintSet? = null
 
     init {
 
@@ -191,6 +206,91 @@ class TraitBoxView : ConstraintLayout {
         updateTraitBoxArrows()
     }
 
+    /**
+     * Value of each trait for the entry on screen (latest rep, formatted for display),
+     * keyed by trait id. Traits without data are absent.
+     */
+    private fun currentEntryValues(traits: Array<TraitObject>): Map<String, String> {
+        return try {
+            val act = context as CollectActivity
+            val database = controller.getDatabase()
+            val formatter = database.valueFormatter
+            val byTrait = database.getAllObservations(act.studyId, act.observationUnit)
+                .filter { it.value.isNotBlank() }
+                .groupBy { it.observation_variable_db_id.toString() }
+
+            traits.mapNotNull { trait ->
+                val latest = byTrait[trait.id]?.maxByOrNull { it.rep.toIntOrNull() ?: 0 }
+                    ?: return@mapNotNull null
+                val shown = try {
+                    formatter.processValue(latest.value, trait) ?: latest.value
+                } catch (e: Exception) {
+                    latest.value
+                }
+                trait.id to shown
+            }.toMap()
+        } catch (e: Exception) {
+            Log.e("TraitBoxView", "Failed to load values for the trait list", e)
+            emptyMap()
+        }
+    }
+
+    /** "● Name   value" with a green mark when the trait has data, "○ Name   pending" otherwise. */
+    private fun traitListItem(trait: TraitObject, value: String?): CharSequence {
+        val text = SpannableStringBuilder()
+
+        val mark = if (value != null) "\u25CF  " else "\u25CB  "
+        text.append(mark)
+        text.setSpan(
+            ForegroundColorSpan(if (value != null) Color.rgb(46, 125, 50) else Color.GRAY),
+            0, mark.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        val nameStart = text.length
+        text.append(trait.alias)
+        text.setSpan(StyleSpan(Typeface.BOLD), nameStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        text.append("   ")
+        val valueStart = text.length
+        val shown = value?.let { if (it.length > MAX_LIST_VALUE_LENGTH) it.take(MAX_LIST_VALUE_LENGTH) + "\u2026" else it }
+            ?: context.getString(R.string.trait_list_pending)
+        text.append(shown)
+        if (value == null) {
+            text.setSpan(
+                ForegroundColorSpan(Color.GRAY), valueStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return text
+    }
+
+    /**
+     * Left-handed: previous and next trait arrows side by side on the left, trait name to their
+     * right. Otherwise restores the layout from the xml. Called when the collect screen resumes.
+     */
+    fun applyHandedness() {
+
+        val leftHanded = controller.getPreferences().getBoolean(PreferenceKeys.LEFT_HANDED_MODE, false)
+
+        val layout = traitLeft.parent as? ConstraintLayout ?: return
+
+        val original = defaultConstraints ?: ConstraintSet().also {
+            it.clone(layout)
+            defaultConstraints = it
+        }
+
+        val set = ConstraintSet()
+        set.clone(original)
+
+        if (leftHanded) {
+            set.clear(R.id.traitRight, ConstraintSet.END)
+            set.connect(R.id.traitRight, ConstraintSet.START, R.id.traitLeft, ConstraintSet.END)
+            set.connect(R.id.traitTypeTv, ConstraintSet.START, R.id.traitRight, ConstraintSet.END)
+            set.connect(R.id.traitTypeTv, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+        }
+
+        set.applyTo(layout)
+    }
+
     private fun updateTraitBoxArrows() { // hide arrows if only one trait is active
         val shouldShowArrows = visibleTraitsList.size > 1
 
@@ -260,9 +360,28 @@ class TraitBoxView : ConstraintLayout {
     private fun showTraitPickerDialog(visibleTraits: Array<TraitObject>) {
         val builder = AlertDialog.Builder(context, R.style.AppAlertDialog)
 
-        builder.setTitle(R.string.select_trait)
+        val withValues = controller.getPreferences()
+            .getBoolean(PreferenceKeys.TRAIT_LIST_WITH_VALUES, true)
+
+        val values = if (withValues) currentEntryValues(visibleTraits) else emptyMap()
+
+        val items: Array<CharSequence> = if (withValues) {
+            visibleTraits.map { traitListItem(it, values[it.id]) }.toTypedArray()
+        } else {
+            visibleTraits.map { it.alias as CharSequence }.toTypedArray()
+        }
+
+        if (withValues) {
+            builder.setTitle(
+                context.getString(R.string.trait_list_title, values.size, visibleTraits.size)
+            )
+        } else {
+            builder.setTitle(R.string.select_trait)
+        }
+
+        builder
             .setCancelable(true)
-            .setSingleChoiceItems(visibleTraits.map { it.alias }.toTypedArray(), getSelectedItemPosition()) { dialog, index ->
+            .setSingleChoiceItems(items, getSelectedItemPosition()) { dialog, index ->
                 // Update selected trait
                 currentTrait = visibleTraits[index]
                 loadLayout()

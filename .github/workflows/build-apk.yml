@@ -44,8 +44,8 @@ jobs:
 
       # Each Gradle run is logged; on failure the important lines become an annotation,
       # readable from the run page and the API without downloading the full log.
-      - name: Unit tests (calculated traits)
-        run: .github/workflows/scripts/gradle-annotate.sh :app:testDebugUnitTest --tests "com.fieldbook.tracker.traits.calculated.*"
+      - name: Unit tests (calculated traits, field map)
+        run: .github/workflows/scripts/gradle-annotate.sh :app:testDebugUnitTest --tests "com.fieldbook.tracker.traits.calculated.*" --tests "com.fieldbook.tracker.fieldui.*"
 
       - name: Build debug APK
         run: .github/workflows/scripts/gradle-annotate.sh :app:assembleDebug

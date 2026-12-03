@@ -7,16 +7,19 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import android.util.Log
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import com.fieldbook.tracker.R
 import com.fieldbook.tracker.activities.CollectActivity
 import com.fieldbook.tracker.dialogs.AttributeChooserDialog
 import com.fieldbook.tracker.dialogs.QuickGotoDialog
+import com.fieldbook.tracker.fieldui.FieldProgress
 import com.fieldbook.tracker.interfaces.CollectRangeController
 import com.fieldbook.tracker.objects.RangeObject
 import com.fieldbook.tracker.objects.TraitObject
@@ -35,6 +38,8 @@ class RangeBoxView : ConstraintLayout {
         const val TAG = "RangeBoxView"
         //truncate to three characters plus the colon
         const val TRUNCATE_LENGTH = 3 + 1
+        //entry id text size when the highlight entry preference is on
+        const val HIGHLIGHT_SCALE = 1.5f
     }
 
     private var controller: CollectRangeController
@@ -55,6 +60,12 @@ class RangeBoxView : ConstraintLayout {
     private var rangeRight: ImageView
 
     private var plotsProgressBar: ThumbOnlySeekBar
+
+    //field interface: "Entry 12 of 240 · 75% complete", larger ids and left-handed arrows
+    private var entryProgressTv: TextView
+    private var baseIdTextSizePx = 0f
+    private var defaultConstraints: ConstraintSet? = null
+    private var visibleTraitIds: List<String> = emptyList()
 
     private var repeatHandler: Handler? = null
 
@@ -80,6 +91,8 @@ class RangeBoxView : ConstraintLayout {
         this.primaryNameTv = v.findViewById(R.id.primaryNameTv)
         this.secondaryNameTv = v.findViewById(R.id.secondaryNameTv)
         this.plotsProgressBar = v.findViewById(R.id.plotsProgressBar)
+        this.entryProgressTv = v.findViewById(R.id.entryProgressTv)
+        this.baseIdTextSizePx = primaryIdTv.textSize
 
         this.controller = context as CollectRangeController
 
@@ -500,6 +513,83 @@ class RangeBoxView : ConstraintLayout {
     fun display() {
         primaryIdTv.text = cRange.primaryId
         secondaryIdTv.text = cRange.secondaryId
+        updateEntryProgress()
+    }
+
+    /**
+     * Applies the field interface preferences: larger entry ids with a progress line, and the
+     * left-handed layout that puts both arrows on the left. Called when the collect screen resumes.
+     */
+    fun applyFieldUiPreferences() {
+
+        val prefs = controller.getPreferences()
+        val highlight = prefs.getBoolean(PreferenceKeys.HIGHLIGHT_ENTRY, true)
+
+        val size = if (highlight) baseIdTextSizePx * HIGHLIGHT_SCALE else baseIdTextSizePx
+        primaryIdTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        secondaryIdTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+
+        refreshVisibleTraits()
+        entryProgressTv.visibility = if (highlight) VISIBLE else GONE
+
+        applyHandedness(prefs.getBoolean(PreferenceKeys.LEFT_HANDED_MODE, false))
+
+        updateEntryProgress()
+    }
+
+    /** Active traits, cached because they only change outside the collect screen. */
+    private fun refreshVisibleTraits() {
+        visibleTraitIds = try {
+            controller.getDatabase().visibleTraits.map { it.id }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to load visible traits", e)
+            emptyList()
+        }
+    }
+
+    private fun updateEntryProgress() {
+
+        if (entryProgressTv.visibility != VISIBLE || rangeID.isEmpty()) return
+
+        try {
+            val studyId = controller.getPreferences().getInt(GeneralKeys.SELECTED_FIELD_ID, 0).toString()
+            val complete = FieldProgress.completeEntries(controller.getDatabase().db, studyId, visibleTraitIds)
+            val total = rangeID.size
+            val position = paging.coerceIn(1, total)
+            entryProgressTv.text = context.getString(
+                R.string.entry_progress, position, total, complete * 100 / total
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to update entry progress", e)
+        }
+    }
+
+    /**
+     * Left-handed: previous and next arrows side by side on the left, ids to their right.
+     * Otherwise restores the layout from the xml.
+     */
+    private fun applyHandedness(leftHanded: Boolean) {
+
+        val layout = rangeLeft.parent as? ConstraintLayout ?: return
+
+        val original = defaultConstraints ?: ConstraintSet().also {
+            it.clone(layout)
+            defaultConstraints = it
+        }
+
+        val set = ConstraintSet()
+        set.clone(original)
+
+        if (leftHanded) {
+            set.clear(R.id.rangeRight, ConstraintSet.END)
+            set.connect(R.id.rangeRight, ConstraintSet.START, R.id.rangeLeft, ConstraintSet.END)
+            set.connect(R.id.namesHolderLayout, ConstraintSet.START, R.id.rangeRight, ConstraintSet.END)
+            set.connect(R.id.valuesHolderLayout, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+            set.connect(R.id.entryProgressTv, ConstraintSet.START, R.id.rangeRight, ConstraintSet.END)
+            set.connect(R.id.entryProgressTv, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+        }
+
+        set.applyTo(layout)
     }
 
     fun rightClick() {

@@ -21,6 +21,11 @@
         android:showAsAction="always"
         android:title="@string/main_toolbar_moveto" />
     <item
+        android:id="@+id/fieldMap"
+        android:icon="@drawable/ic_tb_field_map"
+        android:showAsAction="always"
+        android:title="@string/field_map_title" />
+    <item
         android:id="@+id/datagrid"
         android:icon="@drawable/ic_tb_datagrid"
         android:showAsAction="always"

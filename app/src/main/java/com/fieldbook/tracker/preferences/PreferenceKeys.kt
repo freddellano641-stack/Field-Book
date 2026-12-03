@@ -36,6 +36,11 @@ class PreferenceKeys {
         const val RANGE_PROGRESS_BAR = "RANGE_PROGRESS_BAR"
         const val TRAITS_PROGRESS_BAR = "TRAITS_PROGRESS_BAR"
         const val SHOW_OBSERVATION_TIMESTAMP = "SHOW_OBSERVATION_TIMESTAMP"
+        // field interface
+        const val HIGHLIGHT_ENTRY = "com.fieldbook.tracker.HIGHLIGHT_ENTRY"
+        const val LEFT_HANDED_MODE = "com.fieldbook.tracker.LEFT_HANDED_MODE"
+        const val TRAIT_LIST_WITH_VALUES = "com.fieldbook.tracker.TRAIT_LIST_WITH_VALUES"
+        const val FIELD_MAP_TOOLBAR = "com.fieldbook.tracker.FIELD_MAP_TOOLBAR"
         // themes
         const val THEME = "key_preferences_theme_theme"
         const val TEXT_THEME = "key_preferences_theme_text"
@@ -48,7 +53,8 @@ class PreferenceKeys {
 
         private val appearancePreferenceKeys = setOf(TOOLBAR_CUSTOMIZE, INFOBAR_NUMBER, HIDE_INFOBAR_PREFIX, HIDE_ENTRY_NAVIGATION, QUICK_GOTO, RANGE_PROGRESS_BAR,
             TRAITS_PROGRESS_BAR, SHOW_OBSERVATION_TIMESTAMP, THEME, TEXT_THEME, SAVED_DATA_COLOR, LANGUAGE_PREF, LANGUAGE_LOCALE_ID,
-            LANGUAGE_LOCALE_SUMMARY, LANGUAGE_LOCALE_DEFAULT_ID)
+            LANGUAGE_LOCALE_SUMMARY, LANGUAGE_LOCALE_DEFAULT_ID,
+            HIGHLIGHT_ENTRY, LEFT_HANDED_MODE, TRAIT_LIST_WITH_VALUES, FIELD_MAP_TOOLBAR)
 
         // BEHAVIOR
         const val CYCLING_TRAITS_ADVANCES = "CycleTraits"

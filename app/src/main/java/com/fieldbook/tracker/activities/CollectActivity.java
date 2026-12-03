@@ -1461,10 +1461,15 @@ public class CollectActivity extends ThemedActivity
                             MoveToUniqueIdMode.DEFAULT.getValue()
                     )).isEnabled());
             systemMenu.findItem(R.id.datagrid).setVisible(preferences.getBoolean(PreferenceKeys.DATAGRID_SETTING, false));
+            systemMenu.findItem(R.id.fieldMap).setVisible(preferences.getBoolean(PreferenceKeys.FIELD_MAP_TOOLBAR, true));
         }
 
         // apply the appearance preference in case it was changed in settings
         rangeBox.updateRangeBoxVisibility();
+
+        // field interface: entry highlight, progress line and left-handed arrows
+        rangeBox.applyFieldUiPreferences();
+        traitBox.applyHandedness();
 
         refreshInfoBarAdapter();
 
@@ -1818,6 +1823,7 @@ public class CollectActivity extends ThemedActivity
                         MoveToUniqueIdMode.DEFAULT.getValue()
                 )).isEnabled());
         systemMenu.findItem(R.id.datagrid).setVisible(preferences.getBoolean(PreferenceKeys.DATAGRID_SETTING, false));
+        systemMenu.findItem(R.id.fieldMap).setVisible(preferences.getBoolean(PreferenceKeys.FIELD_MAP_TOOLBAR, true));
 
         //toggle repeated values indicator
         systemMenu.findItem(R.id.action_act_collect_repeated_values_indicator).setVisible(collectInputView.isRepeatEnabled());
@@ -1906,6 +1912,7 @@ public class CollectActivity extends ThemedActivity
         final int nextEmptyPlotId = R.id.nextEmptyPlot;
         final int jumpToPlotId = R.id.jumpToPlot;
         final int dataGridId = R.id.datagrid;
+        final int fieldMapId = R.id.fieldMap;
         final int lockDataId = R.id.lockData;
         final int summaryId = R.id.summary;
         final int geoNavId = R.id.action_act_collect_geonav_sw;
@@ -2017,6 +2024,11 @@ public class CollectActivity extends ThemedActivity
             }
         } else if (itemId == summaryId) {
             showSummary();
+        } else if (itemId == fieldMapId) {
+            // returns the chosen entry like the data grid does (request code 2)
+            Intent i = new Intent(CollectActivity.this, FieldMapActivity.class);
+            i.putExtra(FieldMapActivity.EXTRA_CURRENT_ENTRY, getObservationUnit());
+            startActivityForResult(i, 2);
         } else if (itemId == dataGridId) {
             Intent i = new Intent();
             i.setClassName(CollectActivity.this,

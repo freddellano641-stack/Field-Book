@@ -84,4 +84,40 @@
             android:title="@string/preferences_appearance_observation_timestamp" />
 
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_appearance_field_ui"
+        android:title="@string/preferences_field_ui_title"
+        app:allowDividerAbove="true"
+        app:iconSpaceReserved="false">
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_pref_highlight_entry"
+            android:key="com.fieldbook.tracker.HIGHLIGHT_ENTRY"
+            android:summary="@string/preferences_field_ui_highlight_entry_description"
+            android:title="@string/preferences_field_ui_highlight_entry" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_pref_left_handed"
+            android:key="com.fieldbook.tracker.LEFT_HANDED_MODE"
+            android:summary="@string/preferences_field_ui_left_handed_description"
+            android:title="@string/preferences_field_ui_left_handed" />
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_pref_trait_list"
+            android:key="com.fieldbook.tracker.TRAIT_LIST_WITH_VALUES"
+            android:summary="@string/preferences_field_ui_trait_list_values_description"
+            android:title="@string/preferences_field_ui_trait_list_values" />
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_tb_field_map"
+            android:key="com.fieldbook.tracker.FIELD_MAP_TOOLBAR"
+            android:summary="@string/preferences_field_ui_field_map_description"
+            android:title="@string/preferences_field_ui_field_map" />
+
+    </PreferenceCategory>
 </PreferenceScreen>
